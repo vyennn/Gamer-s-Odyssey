@@ -45,4 +45,8 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function vaultEntries()
+{
+    return $this->hasMany(VaultEntry::class);
+}
 }
