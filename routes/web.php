@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\VaultController;
+use App\Http\Controllers\DashboardController;  // ← ADD THIS LINE
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -10,19 +11,21 @@ use Inertia\Inertia;
 // Public routes
 Route::get('/', function () {
     return Inertia::render('Welcome');
-});
+})->name('home');
 
 Route::get('/games', [GameController::class, 'index'])->name('games.index');
 Route::get('/games/{id}', [GameController::class, 'show'])->name('games.show');
 
 // Protected routes
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->name('dashboard');
+    // Dashboard with real data - CHANGED THIS LINE!
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
     // Vault routes
-    Route::resource('vault', VaultController::class)->except(['create', 'edit', 'show']);
+    Route::get('/vault', [VaultController::class, 'index'])->name('vault.index');
+    Route::post('/vault', [VaultController::class, 'store'])->name('vault.store');
+    Route::patch('/vault/{vaultEntry}', [VaultController::class, 'update'])->name('vault.update');
+    Route::delete('/vault/{vaultEntry}', [VaultController::class, 'destroy'])->name('vault.destroy');
 });
 
 // Profile routes
